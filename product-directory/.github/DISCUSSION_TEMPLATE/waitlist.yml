@@ -1,0 +1,50 @@
+# Discussions 表单：候补登记
+# 文件名必须和 Discussions 分类的 slug 一致（GitHub 文档）。如果不一致，按实际 slug 改文件名。
+# 不收邮箱、真名这类个人信息；表单里没有这类字段。
+title: "[候补 / Waitlist] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你对「智能体组织操作系统」免费核心的关注。
+        提交这个表单，就算登记了候补。内容是公开的。
+        **请不要填写邮箱、姓名、电话或其他个人信息。**
+
+        Thanks for your interest in the free core of Agent Organization OS.
+        Submitting this form puts you on the waitlist. What you write is public.
+        **Please do not include your email, name, phone number, or other personal information.**
+  - type: checkboxes
+    id: interests
+    attributes:
+      label: 你最想让这套规则帮你解决什么？ / What would you most like these rules to solve for you?
+      description: 可以多选。/ Pick as many as you like.
+      options:
+        - label: 分工：几个 AI 各干各的，不知道谁在做什么 / Division of work
+        - label: 交接：换一个 AI 或隔一天再做，接不上上次的进度 / Handoffs
+        - label: 撞车：几个 AI 同时改同一处文件 / Collisions
+        - label: 审批：哪些事 AI 可以直接做，哪些必须等人点头，边界不清 / Approvals
+        - label: 记忆：已经定下的决定，下一个 AI 不知道 / Memory
+        - label: 上手：想要能直接放进自己项目的模板和起步步骤 / Getting started
+        - label: 其他 / Other
+  - type: dropdown
+    id: usage
+    attributes:
+      label: 你用过免费核心吗？ / Have you used the free core?
+      options:
+        - 已经在自己的项目里用过 / Yes, in my own project
+        - 试过，但还没有放进自己的项目 / Tried it, not yet in my own project
+        - 还没有用过 / Not yet
+    validations:
+      required: true
+  - type: textarea
+    id: situation
+    attributes:
+      label: 你现在的情况（可选） / Your situation (optional)
+      description: 用一两句说说你同时用哪几个 AI 工具、卡在哪一步。不要写个人信息。 / In a sentence or two, which AI tools you use together and where things get stuck. Please don't include personal information.
+  - type: checkboxes
+    id: no-personal-info
+    attributes:
+      label: 确认 / Confirmation
+      options:
+        - label: 我没有在这里填写邮箱、姓名或其他个人信息。 / I have not included my email, name, or other personal information.
+          required: true

@@ -1,0 +1,88 @@
+# 基础 CI：检查示例的协作记录格式和「只追加」，测试并试跑示例的「读书清单」。
+# 检查脚本的提示语言：CI 保持默认的中文，不设 --lang 或 AGENT_ORG_OS_LANG。
+# 这样 CI 日志和本地默认运行的输出一致；想看英文提示，在本地加 --lang en 运行即可。
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 只追加检查要对比 git 历史，需要完整历史；默认的浅克隆只有最近一次提交
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 初始化脚本语法检查
+        run: bash -n scripts/init.sh
+
+      - name: 初始化脚本试跑（新目录、重复运行不覆盖、--force）
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/init-target"
+          bash scripts/init.sh "$target"
+          test -f "$target/AGENTS.md"
+          test -f "$target/docs/handoff.md"
+          test -f "$target/docs/roles/role-card.md"
+          test -f "$target/memory/decisions.md"
+          test -d "$target/.github/ISSUE_TEMPLATE"
+          test -d "$target/issues"
+          echo "用户改过" >> "$target/AGENTS.md"
+          cp "$target/AGENTS.md" "$RUNNER_TEMP/agents-before.md"
+          bash scripts/init.sh "$target"
+          cmp "$target/AGENTS.md" "$RUNNER_TEMP/agents-before.md"
+          bash scripts/init.sh "$target" --force
+          cmp "$target/AGENTS.md" templates/AGENTS.md
+          python3 scripts/check_logs.py "$target"
+
+      - name: 初始化脚本试跑英文模板（--lang en、重复运行不覆盖、--force、错误的 --lang）
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/init-target-en"
+          bash scripts/init.sh "$target" --lang en
+          cmp "$target/AGENTS.md" en/templates/AGENTS.md
+          cmp "$target/docs/handoff.md" en/templates/handoff.md
+          cmp "$target/.github/labels.md" en/templates/labels.md
+          echo "user edit" >> "$target/AGENTS.md"
+          cp "$target/AGENTS.md" "$RUNNER_TEMP/agents-en-before.md"
+          bash scripts/init.sh "$target" --lang en
+          cmp "$target/AGENTS.md" "$RUNNER_TEMP/agents-en-before.md"
+          bash scripts/init.sh "$target" --lang en --force
+          cmp "$target/AGENTS.md" en/templates/AGENTS.md
+          if bash scripts/init.sh "$RUNNER_TEMP/init-target-bad" --lang fr; then exit 1; fi
+          python3 scripts/check_logs.py --lang en "$target"
+
+      - name: 检查示例的交接、决策日志和每日日志格式
+        run: python3 scripts/check_logs.py examples/mini-app-team
+
+      - name: 检查英文示例的交接、决策日志和每日日志格式
+        run: python3 scripts/check_logs.py en/examples/mini-app-team
+
+      - name: 只追加检查（对比 git 历史，旧记录被修改或删除就失败）
+        run: |
+          python3 scripts/check_append_only.py examples/mini-app-team
+          python3 scripts/check_append_only.py en/examples/mini-app-team
+
+      - name: 读书清单测试
+        working-directory: examples/mini-app-team
+        run: python3 -m unittest -v
+
+      - name: 读书清单试跑
+        working-directory: examples/mini-app-team
+        run: |
+          set -euo pipefail
+          export READING_LIST_FILE="$RUNNER_TEMP/reading_list.json"
+          test "$(python3 -m reading_list list)" = "暂无书目"
+          test "$(python3 -m reading_list add '示例书 A')" = "已添加：示例书 A"
+          test "$(python3 -m reading_list add '示例书 B')" = "已添加：示例书 B"
+          python3 -m reading_list add '示例书 A' && exit 1 || true
+          test "$(python3 -m reading_list done 1)" = "已标记读完：示例书 A"
+          python3 -m reading_list list
+          python3 -m reading_list list | grep -q '^1\. \[x\] 示例书 A$'

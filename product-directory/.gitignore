@@ -1,0 +1,4 @@
+# 运行示例或测试时生成的文件
+__pycache__/
+*.pyc
+examples/mini-app-team/reading_list.json
