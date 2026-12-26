@@ -1,6 +1,6 @@
 # Agent Organization OS (v0)
 
-**English** · [中文](README.zh.md)
+**English** | [中文](README.zh.md) | [Français](README.fr.md)
 
 > License: MIT License, see [LICENSE](LICENSE).
 
@@ -111,6 +111,49 @@ You need: a Git repository (local or on GitHub) and at least one AI tool you alr
 
 To see what a finished setup looks like, open [examples/mini-app-team/](examples/mini-app-team/README.md): a fictional team of "one person + 3 AIs" builds a small command-line "reading list" tool, with Issues, handoffs, one review rejection, one decision, and one approval gate. The reading-list code in the example actually runs: from the example directory, run `python3 -m reading_list list`. The example files are in Chinese; an English translation is in [en/examples/mini-app-team/](en/examples/mini-app-team/README.md).
 
+## Runnable starter kit and interactive demo
+
+Besides the templates, this repository includes a small **runnable starter kit**. It does not call any model and uses only the Python standard library (Python 3.9 or newer).
+
+An organization is described by a **blueprint** (`examples/*.json`, or the same content as `.yaml`):
+
+- **roles**: one human owner plus AI roles (chief dispatcher, advisor, editor, business officer, secretary);
+- **routing**: which tags send a task to which role, with a fallback route;
+- **escalation**: where unrouted, high-risk, blocked or conflicting work goes;
+- **approval gates**: external actions, publishing, spending and high-risk work wait for the owner;
+- **missions**: each mission lists its tasks, dependencies, risk and expected artifact.
+
+```bash
+# Check roles, routing, escalation rules, gates and task dependencies
+python3 -m agent_org_os validate examples/one-person-ai-company.json
+
+# Dry-run one mission: decompose, route, approval gates, artifacts
+python3 -m agent_org_os simulate examples/one-person-ai-company.json --mission launch-brief
+
+# Export a markdown standup / dispatch board (English, 中文 or Français)
+python3 -m agent_org_os board examples/content-factory.json --mission daily-short --lang fr -o board.md
+
+# List missions; YAML blueprints work too
+python3 -m agent_org_os missions examples/content-factory.json --lang zh
+python3 -m agent_org_os validate examples/one-person-ai-company.yaml
+```
+
+A dry run executes, sends and publishes nothing. Gates are shown where they apply and recorded as approved for the simulation. Add `--lang zh` or `--lang fr` to any command. Exit code 0 means success, 1 means the blueprint is invalid or cannot be read.
+
+Example blueprints:
+
+- [`examples/one-person-ai-company.json`](examples/one-person-ai-company.json) (same content in [`examples/one-person-ai-company.yaml`](examples/one-person-ai-company.yaml))
+- [`examples/content-factory.json`](examples/content-factory.json)
+
+**Interactive demo:** open [`demo/index.html`](demo/index.html) in a browser. It is a single self-contained file with no external dependency. Pick an organization and a mission, then use Start, Next step, Play and Reset to watch task decomposition, routing, approval gates and artifact outputs. The `中文 / EN / FR` switch changes the page language and remembers it.
+
+Tests:
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 scripts/check_compliance.py
+```
+
 ## Positioning and differences
 
 **Positioning: tool-agnostic organizational rules that live in GitHub.** It does not compete with multi-agent platforms on features; it can be used alongside them.
@@ -131,6 +174,7 @@ agent-org-os/
 ├── README.md                     This page: what it is, who it is for, quickstart, 5-minute setup, positioning and differences
 ├── README.md                  Same as README.md (kept so existing links still work)
 ├── README.zh.md                  Chinese version of this page
+├── README.fr.md                  French version of this page
 ├── OVERVIEW.md                   One-page summary (Chinese): contents, how to use, known gaps, next steps
 ├── OVERVIEW.en.md                English version of the one-page summary
 ├── LICENSE                       MIT License
@@ -154,6 +198,11 @@ agent-org-os/
 │   ├── templates/                English versions of the 9 templates (English label names, e.g. ready, doing:dev)
 │   └── examples/
 │       └── mini-app-team/        English translation of the example's README, Issues, handoffs, decisions, logs, and role cards (the code is shared, in the Chinese example directory)
+├── agent_org_os/                 Runnable starter CLI: validate a blueprint, dry-run dispatch, export a board
+├── demo/
+│   └── index.html                Interactive trilingual demo (中文 / EN / FR), self-contained
+├── tests/
+│   └── test_agent_org_os.py      Unit and validation tests for the starter CLI
 ├── scripts/
 │   ├── init.sh                   Setup script: copies all templates into a project in one command (Chinese by default; --lang en copies the English templates)
 │   ├── check_logs.py             Format checker for the handoff, decision, and daily logs (Chinese and English templates; messages in Chinese by default, --lang en for English)
@@ -163,6 +212,9 @@ agent-org-os/
 │       └── ci.yml                Basic CI: runs the format check, the append-only check, and the example's tests and smoke run
 ├── .gitignore                    Ignores files generated by running the example
 └── examples/
+    ├── one-person-ai-company.json  Blueprint: one human owner + five AI roles
+    ├── one-person-ai-company.yaml  Same blueprint in YAML
+    ├── content-factory.json        Blueprint: trilingual content factory
     └── mini-app-team/            Fictional example: owner + coordinator + dev + content, 4 days, with runnable reading-list code
 ```
 

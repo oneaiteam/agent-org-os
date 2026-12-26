@@ -1,0 +1,417 @@
+{
+  "schema": "agent-org-os/blueprint/v1",
+  "id": "one-person-ai-company",
+  "name": {
+    "en": "One-person AI company",
+    "zh": "一人 AI 公司",
+    "fr": "Entreprise IA d'une personne"
+  },
+  "description": {
+    "en": "One human owner and five AI roles that split planning, advice, content, business and records.",
+    "zh": "一位人类负责人和五个 AI 角色，分别负责规划、建议、内容、商务和记录。",
+    "fr": "Un propriétaire humain et cinq rôles IA qui se partagent la planification, le conseil, le contenu, le commerce et les archives."
+  },
+  "owner": "owner",
+  "dispatcher": "dispatcher",
+  "fallback_route": "dispatcher",
+  "roles": [
+    {
+      "id": "owner",
+      "kind": "human",
+      "name": {
+        "en": "Human Owner",
+        "zh": "人类负责人",
+        "fr": "Propriétaire humain"
+      },
+      "handles": [
+        "decision",
+        "approval"
+      ]
+    },
+    {
+      "id": "dispatcher",
+      "kind": "agent",
+      "name": {
+        "en": "Chief Dispatcher",
+        "zh": "总调度",
+        "fr": "Chef répartiteur"
+      },
+      "handles": [
+        "planning",
+        "routing"
+      ]
+    },
+    {
+      "id": "advisor",
+      "kind": "agent",
+      "name": {
+        "en": "Advisor",
+        "zh": "顾问",
+        "fr": "Conseiller"
+      },
+      "handles": [
+        "advice",
+        "risk",
+        "review"
+      ]
+    },
+    {
+      "id": "editor",
+      "kind": "agent",
+      "name": {
+        "en": "Editor",
+        "zh": "主编",
+        "fr": "Rédacteur en chef"
+      },
+      "handles": [
+        "content",
+        "writing",
+        "translation"
+      ]
+    },
+    {
+      "id": "business",
+      "kind": "agent",
+      "name": {
+        "en": "Business Officer",
+        "zh": "商务官",
+        "fr": "Responsable commercial"
+      },
+      "handles": [
+        "business",
+        "market",
+        "pricing"
+      ]
+    },
+    {
+      "id": "secretary",
+      "kind": "agent",
+      "name": {
+        "en": "Secretary",
+        "zh": "秘书",
+        "fr": "Secrétaire"
+      },
+      "handles": [
+        "records",
+        "schedule",
+        "standup"
+      ]
+    }
+  ],
+  "routing": [
+    {
+      "tags": [
+        "advice",
+        "risk",
+        "review"
+      ],
+      "to": "advisor"
+    },
+    {
+      "tags": [
+        "content",
+        "writing",
+        "translation",
+        "video"
+      ],
+      "to": "editor"
+    },
+    {
+      "tags": [
+        "business",
+        "market",
+        "pricing",
+        "sales"
+      ],
+      "to": "business"
+    },
+    {
+      "tags": [
+        "records",
+        "schedule",
+        "standup",
+        "minutes"
+      ],
+      "to": "secretary"
+    },
+    {
+      "tags": [
+        "planning",
+        "routing"
+      ],
+      "to": "dispatcher"
+    }
+  ],
+  "approval_gates": [
+    {
+      "id": "owner-approval",
+      "approver": "owner",
+      "triggers": [
+        "external",
+        "publish",
+        "spend",
+        "high_risk"
+      ],
+      "name": {
+        "en": "Owner approval",
+        "zh": "负责人审批",
+        "fr": "Approbation du propriétaire"
+      }
+    }
+  ],
+  "escalation": [
+    {
+      "when": "unrouted",
+      "to": "dispatcher"
+    },
+    {
+      "when": "high_risk",
+      "to": "advisor"
+    },
+    {
+      "when": "blocked",
+      "to": "dispatcher"
+    },
+    {
+      "when": "conflict",
+      "to": "owner"
+    }
+  ],
+  "missions": [
+    {
+      "id": "launch-brief",
+      "title": {
+        "en": "Publish a weekly brief",
+        "zh": "发布一份每周简报",
+        "fr": "Publier un brief hebdomadaire"
+      },
+      "goal": {
+        "en": "Turn this week's signals into a reviewed brief and publish it only after the owner approves.",
+        "zh": "把本周信号整理成经过审阅的简报，负责人批准后才发布。",
+        "fr": "Transformer les signaux de la semaine en un brief relu, publié seulement après l'accord du propriétaire."
+      },
+      "tasks": [
+        {
+          "id": "T1",
+          "title": {
+            "en": "Collect this week's signals",
+            "zh": "收集本周信号",
+            "fr": "Collecter les signaux de la semaine"
+          },
+          "tags": [
+            "records"
+          ],
+          "risk": "low",
+          "depends_on": [],
+          "artifact": {
+            "en": "Signal list",
+            "zh": "信号清单",
+            "fr": "Liste des signaux"
+          }
+        },
+        {
+          "id": "T2",
+          "title": {
+            "en": "Draft the brief",
+            "zh": "起草简报",
+            "fr": "Rédiger le brief"
+          },
+          "tags": [
+            "writing"
+          ],
+          "risk": "low",
+          "depends_on": [
+            "T1"
+          ],
+          "artifact": {
+            "en": "Brief draft",
+            "zh": "简报草稿",
+            "fr": "Brouillon du brief"
+          }
+        },
+        {
+          "id": "T3",
+          "title": {
+            "en": "Review claims and risks",
+            "zh": "审阅论断与风险",
+            "fr": "Relire les affirmations et les risques"
+          },
+          "tags": [
+            "review"
+          ],
+          "risk": "medium",
+          "depends_on": [
+            "T2"
+          ],
+          "artifact": {
+            "en": "Review notes",
+            "zh": "审阅意见",
+            "fr": "Notes de relecture"
+          }
+        },
+        {
+          "id": "T4",
+          "title": {
+            "en": "Check audience and positioning",
+            "zh": "核对受众与定位",
+            "fr": "Vérifier le public et le positionnement"
+          },
+          "tags": [
+            "market"
+          ],
+          "risk": "low",
+          "depends_on": [
+            "T2"
+          ],
+          "artifact": {
+            "en": "Positioning note",
+            "zh": "定位说明",
+            "fr": "Note de positionnement"
+          }
+        },
+        {
+          "id": "T5",
+          "title": {
+            "en": "Publish the brief",
+            "zh": "发布简报",
+            "fr": "Publier le brief"
+          },
+          "tags": [
+            "content"
+          ],
+          "risk": "medium",
+          "flags": [
+            "publish",
+            "external"
+          ],
+          "depends_on": [
+            "T3",
+            "T4"
+          ],
+          "artifact": {
+            "en": "Published brief (after approval)",
+            "zh": "已发布简报（批准后）",
+            "fr": "Brief publié (après approbation)"
+          }
+        },
+        {
+          "id": "T6",
+          "title": {
+            "en": "Record the standup",
+            "zh": "记录站会",
+            "fr": "Consigner le stand-up"
+          },
+          "tags": [
+            "standup"
+          ],
+          "risk": "low",
+          "depends_on": [
+            "T5"
+          ],
+          "artifact": {
+            "en": "Standup entry",
+            "zh": "站会记录",
+            "fr": "Entrée de stand-up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pricing-test",
+      "title": {
+        "en": "Test a paid offer",
+        "zh": "测试一个付费方案",
+        "fr": "Tester une offre payante"
+      },
+      "goal": {
+        "en": "Prepare a small paid offer; spending and external promises wait for the owner.",
+        "zh": "准备一个小的付费方案；花钱和对外承诺等负责人决定。",
+        "fr": "Préparer une petite offre payante ; les dépenses et les engagements externes attendent le propriétaire."
+      },
+      "tasks": [
+        {
+          "id": "P1",
+          "title": {
+            "en": "Scan comparable offers",
+            "zh": "调研同类方案",
+            "fr": "Analyser les offres comparables"
+          },
+          "tags": [
+            "market"
+          ],
+          "risk": "low",
+          "depends_on": [],
+          "artifact": {
+            "en": "Comparison table",
+            "zh": "对比表",
+            "fr": "Tableau comparatif"
+          }
+        },
+        {
+          "id": "P2",
+          "title": {
+            "en": "Propose a price",
+            "zh": "提出定价",
+            "fr": "Proposer un prix"
+          },
+          "tags": [
+            "pricing"
+          ],
+          "risk": "high",
+          "depends_on": [
+            "P1"
+          ],
+          "artifact": {
+            "en": "Pricing proposal",
+            "zh": "定价提案",
+            "fr": "Proposition de prix"
+          }
+        },
+        {
+          "id": "P3",
+          "title": {
+            "en": "Write the offer page",
+            "zh": "撰写方案页面",
+            "fr": "Rédiger la page de l'offre"
+          },
+          "tags": [
+            "writing"
+          ],
+          "risk": "low",
+          "depends_on": [
+            "P2"
+          ],
+          "artifact": {
+            "en": "Offer page draft",
+            "zh": "方案页面草稿",
+            "fr": "Brouillon de la page"
+          }
+        },
+        {
+          "id": "P4",
+          "title": {
+            "en": "Open the paid listing",
+            "zh": "上线付费条目",
+            "fr": "Mettre en ligne l'annonce payante"
+          },
+          "tags": [
+            "sales"
+          ],
+          "risk": "high",
+          "flags": [
+            "spend",
+            "external"
+          ],
+          "depends_on": [
+            "P3"
+          ],
+          "artifact": {
+            "en": "Listing ready for approval",
+            "zh": "待批准的上线条目",
+            "fr": "Annonce prête pour approbation"
+          }
+        }
+      ]
+    }
+  ]
+}

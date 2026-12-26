@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 examples/mini-app-team/reading_list.json
+board.md

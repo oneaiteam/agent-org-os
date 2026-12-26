@@ -1,6 +1,6 @@
 # 智能体组织操作系统（v0）
 
-[English](README.md) · **中文**
+[English](README.md) | **中文** | [Français](README.fr.md)
 
 > 许可证：MIT License，见 [LICENSE](LICENSE)。
 
@@ -97,6 +97,49 @@ bash ../agent-org-os/scripts/init.sh .
 
 想先看成品长什么样，打开 [examples/mini-app-team/](examples/mini-app-team/README.md)：一个虚构的「一人 + 3 个 AI」小队，从头到尾做了一个小功能，包含 Issue、交接、一次评审退回、一次决定和一道审批关口。示例里的「读书清单」代码可以真正运行：在示例目录下执行 `python3 -m reading_list list`。英文翻译见 [en/examples/mini-app-team/](en/examples/mini-app-team/README.md)。
 
+## 可运行起步套件与互动演示
+
+除了模板，本仓库还带一个小的**可运行起步套件**。它不调用任何模型，只用 Python 标准库（Python 3.9 及以上）。
+
+一个组织用一份**蓝图**描述（`examples/*.json`，或内容相同的 `.yaml`）：
+
+- **角色**：一位人类负责人，加上 AI 角色（总调度、顾问、主编、商务官、秘书）；
+- **路由**：哪些标签把任务派给哪个角色，以及兜底路由；
+- **升级**：没人接、高风险、受阻或冲突的工作交给谁；
+- **审批关口**：对外、发布、花钱和高风险的工作等负责人批准；
+- **任务目标**：每个任务目标列出任务、依赖、风险和预期交付物。
+
+```bash
+# 校验角色、路由、升级规则、审批关口和任务依赖
+python3 -m agent_org_os validate examples/one-person-ai-company.json
+
+# 干跑一个任务目标：拆解、派发、审批关口、交付物
+python3 -m agent_org_os simulate examples/one-person-ai-company.json --mission launch-brief --lang zh
+
+# 导出 Markdown 站会 / 派发看板（English、中文或 Français）
+python3 -m agent_org_os board examples/content-factory.json --mission daily-short --lang zh -o board.md
+
+# 列出任务目标；YAML 蓝图同样可用
+python3 -m agent_org_os missions examples/content-factory.json --lang zh
+python3 -m agent_org_os validate examples/one-person-ai-company.yaml
+```
+
+干跑不会执行、发送或发布任何东西。关口按规则出现的位置显示，模拟中记为已批准。任何命令都可以加 `--lang en`、`--lang zh` 或 `--lang fr`。退出码 0 表示成功，1 表示蓝图无效或无法读取。
+
+示例蓝图：
+
+- [`examples/one-person-ai-company.json`](examples/one-person-ai-company.json)（内容相同的 YAML 版：[`examples/one-person-ai-company.yaml`](examples/one-person-ai-company.yaml)）
+- [`examples/content-factory.json`](examples/content-factory.json)
+
+**互动演示：**用浏览器打开 [`demo/index.html`](demo/index.html)。它是单个自包含文件，不依赖外部资源。选一个组织和一个任务目标，再用「开始」「下一步」「播放」「重置」，逐步看任务拆解、派发、审批关口和交付物。`中文 / EN / FR` 切换会改变页面语言并记住选择。
+
+测试：
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 scripts/check_compliance.py
+```
+
 ## 定位与不同
 
 **定位：不绑定工具、放在 GitHub 里的组织规则。** 它不和多智能体平台比功能，而是可以和它们一起用。
@@ -117,6 +160,7 @@ agent-org-os/
 ├── README.md                     英文版：是什么、给谁用、Quickstart、5 分钟上手、定位与不同
 ├── README.md                  与 README.md 相同（保留，旧链接仍可用）
 ├── README.zh.md                  本页（中文）
+├── README.fr.md                  本页的法文版
 ├── OVERVIEW.md                   一页说明：包含什么、怎么用、已知缺陷、下一步
 ├── OVERVIEW.en.md                一页说明的英文版
 ├── LICENSE                       MIT License
@@ -140,6 +184,11 @@ agent-org-os/
 │   ├── templates/                9 个模板的英文版（英文标签名，例如 ready、doing:dev）
 │   └── examples/
 │       └── mini-app-team/        示例说明、Issue、交接、决策、日志、角色卡的英文版（代码共用中文示例目录里的）
+├── agent_org_os/                 可运行起步 CLI：校验蓝图、干跑派发、导出看板
+├── demo/
+│   └── index.html                三语互动演示（中文 / EN / FR），自包含
+├── tests/
+│   └── test_agent_org_os.py      起步 CLI 的单元与校验测试
 ├── scripts/
 │   ├── init.sh                   初始化脚本：一条命令把全部模板复制到项目里（默认中文，--lang en 复制英文模板）
 │   ├── check_logs.py             检查交接、决策日志、每日日志的格式（中英文模板都支持；提示默认中文，--lang en 用英文）
@@ -149,6 +198,9 @@ agent-org-os/
 │       └── ci.yml                基础 CI：运行格式检查、只追加检查和示例的测试、试跑
 ├── .gitignore                    忽略运行示例时生成的文件
 └── examples/
+    ├── one-person-ai-company.json  蓝图：一位人类负责人 + 五个 AI 角色
+    ├── one-person-ai-company.yaml  同一份蓝图的 YAML 版
+    ├── content-factory.json        蓝图：三语内容工厂
     └── mini-app-team/            虚构示例：一人 + 调度 + 开发 + 内容，4 天，附可运行的读书清单代码
 ```
 

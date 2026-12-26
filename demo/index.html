@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Organization OS · Interactive demo</title>
+<style>
+  :root {
+    --ink: #1c1915;
+    --paper: #f6f1e7;
+    --card: #fffdf8;
+    --line: #e2d8c6;
+    --accent: #b5451b;
+    --accent-soft: #f3e0d4;
+    --ok: #2f6b4f;
+    --wait: #8a5a00;
+    --muted: #6d6458;
+    --human: #1f3a5f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "Noto Serif SC", Georgia, serif;
+    line-height: 1.45;
+  }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    padding: 18px 28px; border-bottom: 1px solid var(--line); background: var(--card);
+  }
+  .brand { font-size: 1.15rem; letter-spacing: 0.01em; }
+  .brand small { display: block; color: var(--muted); font-size: 0.82rem; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .langs { display: flex; gap: 6px; }
+  .langs button, .controls button, .pick button {
+    font: inherit; font-family: ui-sans-serif, system-ui, sans-serif; cursor: pointer;
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+    border-radius: 999px; padding: 6px 12px;
+  }
+  .langs button[aria-pressed="true"], .pick button[aria-pressed="true"] {
+    background: var(--ink); color: var(--paper); border-color: var(--ink);
+  }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 48px; }
+  h1 { font-size: 1.8rem; margin: 8px 0 6px; font-weight: 600; }
+  .lead { color: var(--muted); max-width: 70ch; margin-top: 0; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 8px; align-items: center; }
+  .pick span { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem; color: var(--muted); margin-right: 4px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+  .controls button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .controls button:disabled { opacity: 0.45; cursor: default; }
+  .grid { display: grid; grid-template-columns: 280px 1fr; gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  h2 { font-size: 1rem; margin: 0 0 10px; font-family: ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .role { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; background: #fff; }
+  .role.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .role.human { border-left: 4px solid var(--human); }
+  .role strong { display: block; }
+  .role small { color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; }
+  .stage { min-height: 120px; }
+  .now { font-size: 1.15rem; margin: 0 0 8px; }
+  .meta { color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.9rem; }
+  ol.timeline { list-style: none; padding: 0; margin: 0; max-height: 340px; overflow: auto; }
+  ol.timeline li { padding: 6px 8px; border-left: 3px solid var(--line); margin: 0 0 4px 4px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.92rem; }
+  ol.timeline li.seen { border-left-color: var(--ok); }
+  ol.timeline li.current { border-left-color: var(--accent); background: var(--accent-soft); }
+  ol.timeline li.gate { color: var(--wait); }
+  table { width: 100%; border-collapse: collapse; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 8px; background: var(--accent-soft); font-size: 0.8rem; }
+  .pill.wait { background: #f6e7c1; }
+  .pill.done { background: #dceadf; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 20px 28px; color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.85rem; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Agent Organization OS<small id="brandSub"></small></div>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="zh" id="lang-zh">中文</button>
+    <button type="button" data-lang="en" id="lang-en">EN</button>
+    <button type="button" data-lang="fr" id="lang-fr">FR</button>
+  </div>
+</header>
+<main>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="pick"><span id="orgLabel"></span><span id="orgButtons"></span></div>
+  <div class="pick"><span id="missionLabel"></span><span id="missionButtons"></span></div>
+  <div class="controls">
+    <button type="button" class="primary" id="btnStart"></button>
+    <button type="button" id="btnNext"></button>
+    <button type="button" id="btnPlay"></button>
+    <button type="button" id="btnReset"></button>
+  </div>
+  <div class="grid">
+    <section class="panel">
+      <h2 id="rolesTitle"></h2>
+      <div id="roles"></div>
+    </section>
+    <section class="panel stage">
+      <h2 id="stepTitle"></h2>
+      <p class="now" id="now"></p>
+      <p class="meta" id="progress"></p>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+  </div>
+  <div class="cols">
+    <section class="panel">
+      <h2 id="tasksTitle"></h2>
+      <table>
+        <thead><tr id="taskHead"></tr></thead>
+        <tbody id="taskBody"></tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <h2 id="artifactsTitle"></h2>
+      <ul id="artifacts"></ul>
+    </section>
+  </div>
+</main>
+<footer id="footer"></footer>
+<script id="blueprints" type="application/json">[{"schema": "agent-org-os/blueprint/v1", "id": "one-person-ai-company", "name": {"en": "One-person AI company", "zh": "一人 AI 公司", "fr": "Entreprise IA d'une personne"}, "description": {"en": "One human owner and five AI roles that split planning, advice, content, business and records.", "zh": "一位人类负责人和五个 AI 角色，分别负责规划、建议、内容、商务和记录。", "fr": "Un propriétaire humain et cinq rôles IA qui se partagent la planification, le conseil, le contenu, le commerce et les archives."}, "owner": "owner", "dispatcher": "dispatcher", "fallback_route": "dispatcher", "roles": [{"id": "owner", "kind": "human", "name": {"en": "Human Owner", "zh": "人类负责人", "fr": "Propriétaire humain"}, "handles": ["decision", "approval"]}, {"id": "dispatcher", "kind": "agent", "name": {"en": "Chief Dispatcher", "zh": "总调度", "fr": "Chef répartiteur"}, "handles": ["planning", "routing"]}, {"id": "advisor", "kind": "agent", "name": {"en": "Advisor", "zh": "顾问", "fr": "Conseiller"}, "handles": ["advice", "risk", "review"]}, {"id": "editor", "kind": "agent", "name": {"en": "Editor", "zh": "主编", "fr": "Rédacteur en chef"}, "handles": ["content", "writing", "translation"]}, {"id": "business", "kind": "agent", "name": {"en": "Business Officer", "zh": "商务官", "fr": "Responsable commercial"}, "handles": ["business", "market", "pricing"]}, {"id": "secretary", "kind": "agent", "name": {"en": "Secretary", "zh": "秘书", "fr": "Secrétaire"}, "handles": ["records", "schedule", "standup"]}], "routing": [{"tags": ["advice", "risk", "review"], "to": "advisor"}, {"tags": ["content", "writing", "translation", "video"], "to": "editor"}, {"tags": ["business", "market", "pricing", "sales"], "to": "business"}, {"tags": ["records", "schedule", "standup", "minutes"], "to": "secretary"}, {"tags": ["planning", "routing"], "to": "dispatcher"}], "approval_gates": [{"id": "owner-approval", "approver": "owner", "triggers": ["external", "publish", "spend", "high_risk"], "name": {"en": "Owner approval", "zh": "负责人审批", "fr": "Approbation du propriétaire"}}], "escalation": [{"when": "unrouted", "to": "dispatcher"}, {"when": "high_risk", "to": "advisor"}, {"when": "blocked", "to": "dispatcher"}, {"when": "conflict", "to": "owner"}], "missions": [{"id": "launch-brief", "title": {"en": "Publish a weekly brief", "zh": "发布一份每周简报", "fr": "Publier un brief hebdomadaire"}, "goal": {"en": "Turn this week's signals into a reviewed brief and publish it only after the owner approves.", "zh": "把本周信号整理成经过审阅的简报，负责人批准后才发布。", "fr": "Transformer les signaux de la semaine en un brief relu, publié seulement après l'accord du propriétaire."}, "tasks": [{"id": "T1", "title": {"en": "Collect this week's signals", "zh": "收集本周信号", "fr": "Collecter les signaux de la semaine"}, "tags": ["records"], "risk": "low", "depends_on": [], "artifact": {"en": "Signal list", "zh": "信号清单", "fr": "Liste des signaux"}}, {"id": "T2", "title": {"en": "Draft the brief", "zh": "起草简报", "fr": "Rédiger le brief"}, "tags": ["writing"], "risk": "low", "depends_on": ["T1"], "artifact": {"en": "Brief draft", "zh": "简报草稿", "fr": "Brouillon du brief"}}, {"id": "T3", "title": {"en": "Review claims and risks", "zh": "审阅论断与风险", "fr": "Relire les affirmations et les risques"}, "tags": ["review"], "risk": "medium", "depends_on": ["T2"], "artifact": {"en": "Review notes", "zh": "审阅意见", "fr": "Notes de relecture"}}, {"id": "T4", "title": {"en": "Check audience and positioning", "zh": "核对受众与定位", "fr": "Vérifier le public et le positionnement"}, "tags": ["market"], "risk": "low", "depends_on": ["T2"], "artifact": {"en": "Positioning note", "zh": "定位说明", "fr": "Note de positionnement"}}, {"id": "T5", "title": {"en": "Publish the brief", "zh": "发布简报", "fr": "Publier le brief"}, "tags": ["content"], "risk": "medium", "flags": ["publish", "external"], "depends_on": ["T3", "T4"], "artifact": {"en": "Published brief (after approval)", "zh": "已发布简报（批准后）", "fr": "Brief publié (après approbation)"}}, {"id": "T6", "title": {"en": "Record the standup", "zh": "记录站会", "fr": "Consigner le stand-up"}, "tags": ["standup"], "risk": "low", "depends_on": ["T5"], "artifact": {"en": "Standup entry", "zh": "站会记录", "fr": "Entrée de stand-up"}}]}, {"id": "pricing-test", "title": {"en": "Test a paid offer", "zh": "测试一个付费方案", "fr": "Tester une offre payante"}, "goal": {"en": "Prepare a small paid offer; spending and external promises wait for the owner.", "zh": "准备一个小的付费方案；花钱和对外承诺等负责人决定。", "fr": "Préparer une petite offre payante ; les dépenses et les engagements externes attendent le propriétaire."}, "tasks": [{"id": "P1", "title": {"en": "Scan comparable offers", "zh": "调研同类方案", "fr": "Analyser les offres comparables"}, "tags": ["market"], "risk": "low", "depends_on": [], "artifact": {"en": "Comparison table", "zh": "对比表", "fr": "Tableau comparatif"}}, {"id": "P2", "title": {"en": "Propose a price", "zh": "提出定价", "fr": "Proposer un prix"}, "tags": ["pricing"], "risk": "high", "depends_on": ["P1"], "artifact": {"en": "Pricing proposal", "zh": "定价提案", "fr": "Proposition de prix"}}, {"id": "P3", "title": {"en": "Write the offer page", "zh": "撰写方案页面", "fr": "Rédiger la page de l'offre"}, "tags": ["writing"], "risk": "low", "depends_on": ["P2"], "artifact": {"en": "Offer page draft", "zh": "方案页面草稿", "fr": "Brouillon de la page"}}, {"id": "P4", "title": {"en": "Open the paid listing", "zh": "上线付费条目", "fr": "Mettre en ligne l'annonce payante"}, "tags": ["sales"], "risk": "high", "flags": ["spend", "external"], "depends_on": ["P3"], "artifact": {"en": "Listing ready for approval", "zh": "待批准的上线条目", "fr": "Annonce prête pour approbation"}}]}]}, {"schema": "agent-org-os/blueprint/v1", "id": "content-factory", "name": {"en": "Trilingual content factory", "zh": "三语内容工厂", "fr": "Fabrique de contenu trilingue"}, "description": {"en": "The same six roles tuned for a daily content line: research, script, translation, review, publishing gate and archive.", "zh": "同样六个角色，调整为日更内容线：调研、脚本、翻译、审阅、发布关口和归档。", "fr": "Les mêmes six rôles réglés pour une ligne de contenu quotidienne : recherche, script, traduction, relecture, point de publication et archivage."}, "owner": "owner", "dispatcher": "dispatcher", "fallback_route": "dispatcher", "roles": [{"id": "owner", "kind": "human", "name": {"en": "Human Owner", "zh": "人类负责人", "fr": "Propriétaire humain"}, "handles": ["decision", "approval"]}, {"id": "dispatcher", "kind": "agent", "name": {"en": "Chief Dispatcher", "zh": "总调度", "fr": "Chef répartiteur"}, "handles": ["planning", "routing"]}, {"id": "advisor", "kind": "agent", "name": {"en": "Advisor", "zh": "顾问", "fr": "Conseiller"}, "handles": ["advice", "risk", "review"]}, {"id": "editor", "kind": "agent", "name": {"en": "Editor", "zh": "主编", "fr": "Rédacteur en chef"}, "handles": ["content", "writing", "translation"]}, {"id": "business", "kind": "agent", "name": {"en": "Business Officer", "zh": "商务官", "fr": "Responsable commercial"}, "handles": ["business", "market", "pricing"]}, {"id": "secretary", "kind": "agent", "name": {"en": "Secretary", "zh": "秘书", "fr": "Secrétaire"}, "handles": ["records", "schedule", "standup"]}], "routing": [{"tags": ["advice", "risk", "review"], "to": "advisor"}, {"tags": ["content", "writing", "translation", "video"], "to": "editor"}, {"tags": ["business", "market", "pricing", "sales"], "to": "business"}, {"tags": ["records", "schedule", "standup", "minutes"], "to": "secretary"}, {"tags": ["planning", "routing"], "to": "dispatcher"}], "approval_gates": [{"id": "owner-approval", "approver": "owner", "triggers": ["external", "publish", "spend", "high_risk"], "name": {"en": "Owner approval", "zh": "负责人审批", "fr": "Approbation du propriétaire"}}], "escalation": [{"when": "unrouted", "to": "dispatcher"}, {"when": "high_risk", "to": "advisor"}, {"when": "blocked", "to": "dispatcher"}, {"when": "conflict", "to": "owner"}], "missions": [{"id": "daily-short", "title": {"en": "Produce one trilingual short", "zh": "制作一条三语短片", "fr": "Produire un short trilingue"}, "goal": {"en": "Ship one short video script in Chinese, English and French, published only after approval.", "zh": "产出一条中、英、法三语短视频脚本，批准后才发布。", "fr": "Livrer le script d'une courte vidéo en chinois, anglais et français, publié seulement après approbation."}, "tasks": [{"id": "C1", "title": {"en": "Pick today's topic", "zh": "选定今日选题", "fr": "Choisir le sujet du jour"}, "tags": ["planning"], "risk": "low", "depends_on": [], "artifact": {"en": "Topic card", "zh": "选题卡", "fr": "Fiche sujet"}}, {"id": "C2", "title": {"en": "Write the Chinese script", "zh": "撰写中文脚本", "fr": "Écrire le script chinois"}, "tags": ["writing"], "risk": "low", "depends_on": ["C1"], "artifact": {"en": "Chinese script", "zh": "中文脚本", "fr": "Script chinois"}}, {"id": "C3", "title": {"en": "Adapt the English and French scripts", "zh": "改写英文和法文脚本", "fr": "Adapter les scripts anglais et français"}, "tags": ["translation"], "risk": "low", "depends_on": ["C2"], "artifact": {"en": "EN and FR scripts", "zh": "英文与法文脚本", "fr": "Scripts EN et FR"}}, {"id": "C4", "title": {"en": "Fact-check all three versions", "zh": "三语事实核查", "fr": "Vérifier les faits des trois versions"}, "tags": ["review"], "risk": "medium", "depends_on": ["C3"], "artifact": {"en": "Fact-check report", "zh": "事实核查报告", "fr": "Rapport de vérification"}}, {"id": "C5", "title": {"en": "Publish the short", "zh": "发布短片", "fr": "Publier le short"}, "tags": ["video"], "risk": "medium", "flags": ["publish"], "depends_on": ["C4"], "artifact": {"en": "Publish package", "zh": "发布包", "fr": "Paquet de publication"}}, {"id": "C6", "title": {"en": "Archive the episode and log the standup", "zh": "归档本期并记录站会", "fr": "Archiver l'épisode et consigner le stand-up"}, "tags": ["records"], "risk": "low", "depends_on": ["C5"], "artifact": {"en": "Archive entry", "zh": "归档记录", "fr": "Entrée d'archive"}}]}, {"id": "series-plan", "title": {"en": "Plan a 30-episode series", "zh": "规划 30 期系列", "fr": "Planifier une série de 30 épisodes"}, "goal": {"en": "Agree a series plan before production starts.", "zh": "开拍前先定下系列计划。", "fr": "Arrêter un plan de série avant le début de la production."}, "tasks": [{"id": "S1", "title": {"en": "List candidate topics", "zh": "列出候选选题", "fr": "Lister les sujets candidats"}, "tags": ["records"], "risk": "low", "depends_on": [], "artifact": {"en": "Topic backlog", "zh": "选题池", "fr": "Réserve de sujets"}}, {"id": "S2", "title": {"en": "Assess audience fit", "zh": "评估受众匹配", "fr": "Évaluer l'adéquation au public"}, "tags": ["market"], "risk": "low", "depends_on": ["S1"], "artifact": {"en": "Audience note", "zh": "受众说明", "fr": "Note d'audience"}}, {"id": "S3", "title": {"en": "Challenge the plan", "zh": "质疑并完善计划", "fr": "Challenger le plan"}, "tags": ["advice"], "risk": "medium", "depends_on": ["S2"], "artifact": {"en": "Advisor memo", "zh": "顾问备忘", "fr": "Mémo du conseiller"}}, {"id": "S4", "title": {"en": "Lock the series plan", "zh": "锁定系列计划", "fr": "Arrêter le plan de série"}, "tags": ["planning"], "risk": "low", "flags": ["high_risk"], "depends_on": ["S3"], "artifact": {"en": "Series plan for owner decision", "zh": "待负责人决定的系列计划", "fr": "Plan de série soumis au propriétaire"}}]}]}]</script>
+<script>
+(function () {
+  "use strict";
+  var BLUEPRINTS = JSON.parse(document.getElementById("blueprints").textContent);
+  var KEY = "agent-org-os-lang";
+  var I18N = {
+    en: {
+      htmlLang: "en",
+      brandSub: "Interactive demo · dry run",
+      title: "Watch an AI organization run a mission",
+      lead: "One human owner, a chief dispatcher, an advisor, an editor, a business officer and a secretary. Pick a mission and step through decomposition, routing, approval gates and artifacts. Nothing is sent or published.",
+      org: "Organization",
+      mission: "Mission",
+      start: "Start",
+      next: "Next step",
+      play: "Play",
+      pause: "Pause",
+      reset: "Reset",
+      roles: "Roles",
+      step: "Current step",
+      tasks: "Tasks",
+      artifacts: "Artifacts",
+      human: "Human",
+      agent: "AI agent",
+      idle: "Choose a mission, then press Start.",
+      progress: "Step {n} of {total}",
+      cols: ["Task", "Assigned to", "Gate", "Status"],
+      queued: "queued",
+      routed: "routed",
+      working: "working",
+      waiting: "waiting for approval",
+      done: "done",
+      none: "—",
+      footer: "© One AI Team · MIT License · Dry-run simulation, no model is called.",
+      steps: {
+        mission: "{actor} sets the mission: {mission}",
+        decompose: "{actor} breaks it into {n} tasks: {tasks}",
+        route: "{actor} routes {task} “{title}” to {to}",
+        escalate: "{task} is escalated to {to} ({condition})",
+        work: "{actor} works on {task}",
+        gate: "{task} stops at approval gate “{gate}”, waiting for {approver}",
+        approve: "{approver} approves {task} (simulated)",
+        artifact: "{actor} delivers: {artifact}",
+        report: "{actor} reports the board to {to}"
+      }
+    },
+    zh: {
+      htmlLang: "zh-CN",
+      brandSub: "互动演示 · 干跑",
+      title: "看一个 AI 组织如何跑完一个任务目标",
+      lead: "一位人类负责人，加上总调度、顾问、主编、商务官和秘书。选一个任务目标，逐步看拆解、派发、审批关口和交付物。不会发送或发布任何东西。",
+      org: "组织",
+      mission: "任务目标",
+      start: "开始",
+      next: "下一步",
+      play: "播放",
+      pause: "暂停",
+      reset: "重置",
+      roles: "角色",
+      step: "当前步骤",
+      tasks: "任务",
+      artifacts: "交付物",
+      human: "人类",
+      agent: "AI 成员",
+      idle: "先选任务目标，再点「开始」。",
+      progress: "第 {n} / {total} 步",
+      cols: ["任务", "派给", "关口", "状态"],
+      queued: "排队",
+      routed: "已派发",
+      working: "进行中",
+      waiting: "等待审批",
+      done: "完成",
+      none: "—",
+      footer: "© One AI Team · MIT License · 干跑模拟，不调用任何模型。",
+      steps: {
+        mission: "{actor} 下达任务目标：{mission}",
+        decompose: "{actor} 把它拆成 {n} 个任务：{tasks}",
+        route: "{actor} 把 {task}「{title}」派给 {to}",
+        escalate: "{task} 升级给 {to}（{condition}）",
+        work: "{actor} 开始做 {task}",
+        gate: "{task} 停在审批关口「{gate}」，等待 {approver}",
+        approve: "{approver} 批准 {task}（模拟）",
+        artifact: "{actor} 交付：{artifact}",
+        report: "{actor} 把看板汇报给 {to}"
+      }
+    },
+    fr: {
+      htmlLang: "fr",
+      brandSub: "Démo interactive · simulation",
+      title: "Voir une organisation d'IA mener une mission",
+      lead: "Un propriétaire humain, un chef répartiteur, un conseiller, un rédacteur en chef, un responsable commercial et un secrétaire. Choisissez une mission et suivez le découpage, la répartition, les points d'approbation et les livrables. Rien n'est envoyé ni publié.",
+      org: "Organisation",
+      mission: "Mission",
+      start: "Démarrer",
+      next: "Étape suivante",
+      play: "Lecture",
+      pause: "Pause",
+      reset: "Réinitialiser",
+      roles: "Rôles",
+      step: "Étape en cours",
+      tasks: "Tâches",
+      artifacts: "Livrables",
+      human: "Humain",
+      agent: "Agent IA",
+      idle: "Choisissez une mission, puis appuyez sur Démarrer.",
+      progress: "Étape {n} sur {total}",
+      cols: ["Tâche", "Confiée à", "Point d'approbation", "Statut"],
+      queued: "en attente",
+      routed: "répartie",
+      working: "en cours",
+      waiting: "attend l'approbation",
+      done: "terminée",
+      none: "—",
+      footer: "© One AI Team · MIT License · Simulation, aucun modèle n'est appelé.",
+      steps: {
+        mission: "{actor} fixe la mission : {mission}",
+        decompose: "{actor} la découpe en {n} tâches : {tasks}",
+        route: "{actor} confie {task} « {title} » à {to}",
+        escalate: "{task} est remontée à {to} ({condition})",
+        work: "{actor} travaille sur {task}",
+        gate: "{task} s'arrête au point d'approbation « {gate} », en attente de {approver}",
+        approve: "{approver} approuve {task} (simulation)",
+        artifact: "{actor} livre : {artifact}",
+        report: "{actor} présente le tableau à {to}"
+      }
+    }
+  };
+
+  var lang = "en";
+  var orgIndex = 0;
+  var missionId = null;
+  var steps = [];
+  var cursor = -1;
+  var timer = null;
+
+  function t() { return I18N[lang]; }
+  function loc(value) {
+    if (value && typeof value === "object") {
+      return value[lang] || value.en || value.zh || value.fr || "";
+    }
+    return value == null ? "" : String(value);
+  }
+  function bp() { return BLUEPRINTS[orgIndex]; }
+  function roleName(id) {
+    var roles = bp().roles;
+    for (var i = 0; i < roles.length; i++) if (roles[i].id === id) return loc(roles[i].name);
+    return id;
+  }
+  function mission() {
+    var list = bp().missions;
+    for (var i = 0; i < list.length; i++) if (list[i].id === missionId) return list[i];
+    return list[0];
+  }
+  function orderTasks(tasks) {
+    var byId = {};
+    tasks.forEach(function (task) { byId[task.id] = task; });
+    var state = {};
+    var ordered = [];
+    function visit(id) {
+      if (state[id] === 2) return;
+      if (state[id] === 1) return;
+      state[id] = 1;
+      (byId[id].depends_on || []).forEach(function (dep) { if (byId[dep]) visit(dep); });
+      state[id] = 2;
+      ordered.push(byId[id]);
+    }
+    tasks.forEach(function (task) { visit(task.id); });
+    return ordered;
+  }
+  function routeTask(task) {
+    if (task.assign_to) return task.assign_to;
+    var tags = task.tags || [];
+    var rules = bp().routing || [];
+    for (var i = 0; i < rules.length; i++) {
+      var hit = (rules[i].tags || []).some(function (tag) { return tags.indexOf(tag) !== -1; });
+      if (hit) return rules[i].to;
+    }
+    return bp().fallback_route || bp().dispatcher;
+  }
+  function gatesFor(task) {
+    var flags = (task.flags || []).slice();
+    if (task.risk === "high") flags.push("high_risk");
+    return (bp().approval_gates || []).filter(function (gate) {
+      return (gate.triggers || []).some(function (tr) { return flags.indexOf(tr) !== -1; });
+    });
+  }
+  function escalationTo(condition) {
+    var rules = bp().escalation || [];
+    for (var i = 0; i < rules.length; i++) if (rules[i].when === condition) return rules[i].to;
+    return null;
+  }
+  function buildSteps() {
+    var m = mission();
+    var ordered = orderTasks(m.tasks);
+    var out = [];
+    out.push({ kind: "mission", actor: bp().owner, mission: loc(m.title) });
+    out.push({ kind: "decompose", actor: bp().dispatcher, tasks: ordered.map(function (x) { return x.id; }) });
+    ordered.forEach(function (task) {
+      var to = routeTask(task);
+      out.push({ kind: "route", actor: bp().dispatcher, task: task.id, title: loc(task.title), to: to });
+      if (task.risk === "high") {
+        var esc = escalationTo("high_risk");
+        if (esc) out.push({ kind: "escalate", task: task.id, to: esc, condition: "high_risk" });
+      }
+      out.push({ kind: "work", actor: to, task: task.id });
+      gatesFor(task).forEach(function (gate) {
+        out.push({ kind: "gate", task: task.id, gate: gate.id, approver: gate.approver });
+        out.push({ kind: "approve", task: task.id, approver: gate.approver });
+      });
+      out.push({ kind: "artifact", actor: to, task: task.id, artifact: loc(task.artifact) || t().none });
+    });
+    var secretary = "secretary";
+    out.push({ kind: "report", actor: secretary, to: bp().owner });
+    return out;
+  }
+  function describe(step) {
+    var tpl = t().steps[step.kind];
+    return tpl
+      .replace("{actor}", step.actor ? roleName(step.actor) : "")
+      .replace("{to}", step.to ? roleName(step.to) : "")
+      .replace("{mission}", step.mission || "")
+      .replace("{n}", step.tasks ? String(step.tasks.length) : "")
+      .replace("{tasks}", step.tasks ? step.tasks.join(", ") : "")
+      .replace("{task}", step.task || "")
+      .replace("{title}", step.title || "")
+      .replace("{condition}", step.condition || "")
+      .replace("{gate}", step.gate || "")
+      .replace("{approver}", step.approver ? roleName(step.approver) : "")
+      .replace("{artifact}", step.artifact || "");
+  }
+  function activeRole() {
+    if (cursor < 0 || cursor >= steps.length) return null;
+    var s = steps[cursor];
+    if (s.kind === "gate" || s.kind === "approve") return s.approver;
+    if (s.kind === "route") return s.to;
+    if (s.kind === "escalate") return s.to;
+    return s.actor || null;
+  }
+  function taskState(taskId) {
+    var state = "queued";
+    var gate = "";
+    for (var i = 0; i <= cursor && i < steps.length; i++) {
+      var s = steps[i];
+      if (s.task !== taskId) continue;
+      if (s.kind === "route") state = "routed";
+      if (s.kind === "work") state = "working";
+      if (s.kind === "gate") { state = "waiting"; gate = s.gate; }
+      if (s.kind === "approve") { state = "working"; gate = s.gate; }
+      if (s.kind === "artifact") state = "done";
+    }
+    return { state: state, gate: gate };
+  }
+  function assigneeOf(task) { return routeTask(task); }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+  function renderChrome() {
+    var d = t();
+    document.documentElement.lang = d.htmlLang;
+    document.getElementById("brandSub").textContent = d.brandSub;
+    document.getElementById("title").textContent = d.title;
+    document.getElementById("lead").textContent = d.lead;
+    document.getElementById("orgLabel").textContent = d.org;
+    document.getElementById("missionLabel").textContent = d.mission;
+    document.getElementById("btnStart").textContent = d.start;
+    document.getElementById("btnNext").textContent = d.next;
+    document.getElementById("btnPlay").textContent = timer ? d.pause : d.play;
+    document.getElementById("btnReset").textContent = d.reset;
+    document.getElementById("rolesTitle").textContent = d.roles;
+    document.getElementById("stepTitle").textContent = d.step;
+    document.getElementById("tasksTitle").textContent = d.tasks;
+    document.getElementById("artifactsTitle").textContent = d.artifacts;
+    document.getElementById("footer").textContent = d.footer;
+    ["zh", "en", "fr"].forEach(function (code) {
+      document.getElementById("lang-" + code).setAttribute("aria-pressed", code === lang ? "true" : "false");
+    });
+    var orgBox = document.getElementById("orgButtons");
+    orgBox.innerHTML = "";
+    BLUEPRINTS.forEach(function (item, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = loc(item.name);
+      b.setAttribute("aria-pressed", idx === orgIndex ? "true" : "false");
+      b.addEventListener("click", function () {
+        orgIndex = idx;
+        missionId = bp().missions[0].id;
+        resetRun();
+      });
+      orgBox.appendChild(b);
+    });
+    var mBox = document.getElementById("missionButtons");
+    mBox.innerHTML = "";
+    bp().missions.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = loc(m.title);
+      b.setAttribute("aria-pressed", m.id === missionId ? "true" : "false");
+      b.addEventListener("click", function () {
+        missionId = m.id;
+        resetRun();
+      });
+      mBox.appendChild(b);
+    });
+  }
+  function render() {
+    renderChrome();
+    var d = t();
+    var active = activeRole();
+    var roles = document.getElementById("roles");
+    roles.innerHTML = "";
+    bp().roles.forEach(function (role) {
+      var div = document.createElement("div");
+      div.className = "role" + (role.kind === "human" ? " human" : "") + (role.id === active ? " active" : "");
+      var strong = document.createElement("strong");
+      strong.textContent = loc(role.name);
+      var small = document.createElement("small");
+      small.textContent = (role.kind === "human" ? d.human : d.agent) + " · " + (role.handles || []).join(", ");
+      div.appendChild(strong);
+      div.appendChild(small);
+      roles.appendChild(div);
+    });
+
+    var now = document.getElementById("now");
+    var progress = document.getElementById("progress");
+    if (cursor < 0) {
+      now.textContent = d.idle;
+      progress.textContent = "";
+    } else {
+      now.textContent = describe(steps[cursor]);
+      progress.textContent = d.progress.replace("{n}", String(cursor + 1)).replace("{total}", String(steps.length));
+    }
+    var tl = document.getElementById("timeline");
+    tl.innerHTML = "";
+    steps.forEach(function (step, i) {
+      var li = document.createElement("li");
+      li.textContent = (i + 1) + ". " + describe(step);
+      if (i < cursor) li.className = "seen";
+      if (i === cursor) li.className = "current";
+      if (step.kind === "gate") li.className += " gate";
+      tl.appendChild(li);
+    });
+
+    var head = document.getElementById("taskHead");
+    head.innerHTML = "";
+    d.cols.forEach(function (c) {
+      var th = document.createElement("th");
+      th.textContent = c;
+      head.appendChild(th);
+    });
+    var body = document.getElementById("taskBody");
+    body.innerHTML = "";
+    var arts = document.getElementById("artifacts");
+    arts.innerHTML = "";
+    orderTasks(mission().tasks).forEach(function (task) {
+      var st = taskState(task.id);
+      var tr = document.createElement("tr");
+      var cells = [
+        task.id + " · " + loc(task.title),
+        roleName(assigneeOf(task)),
+        st.gate || d.none,
+        d[st.state] || st.state
+      ];
+      cells.forEach(function (text, idx) {
+        var td = document.createElement("td");
+        if (idx === 3) {
+          var span = document.createElement("span");
+          span.className = "pill" + (st.state === "waiting" ? " wait" : st.state === "done" ? " done" : "");
+          span.textContent = text;
+          td.appendChild(span);
+        } else {
+          td.textContent = text;
+        }
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+      if (st.state === "done") {
+        var li = document.createElement("li");
+        li.textContent = task.id + " · " + roleName(assigneeOf(task)) + " · " + (loc(task.artifact) || d.none);
+        arts.appendChild(li);
+      }
+    });
+    document.getElementById("btnNext").disabled = cursor >= steps.length - 1 && cursor >= 0;
+    document.getElementById("btnPlay").disabled = cursor >= steps.length - 1 && cursor >= 0;
+  }
+  function resetRun() {
+    stopPlay();
+    steps = buildSteps();
+    cursor = -1;
+    render();
+  }
+  function next() {
+    if (cursor < 0) steps = buildSteps();
+    if (cursor < steps.length - 1) cursor += 1;
+    if (cursor >= steps.length - 1) stopPlay();
+    render();
+  }
+  function setLang(nextLang) {
+    if (!I18N[nextLang]) return;
+    lang = nextLang;
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    steps = buildSteps();
+    render();
+  }
+  function readLang() {
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    if (saved && I18N[saved]) return saved;
+    var nav = (navigator.language || "en").toLowerCase();
+    if (nav.indexOf("zh") === 0) return "zh";
+    if (nav.indexOf("fr") === 0) return "fr";
+    return "en";
+  }
+
+  document.getElementById("lang-zh").addEventListener("click", function () { setLang("zh"); });
+  document.getElementById("lang-en").addEventListener("click", function () { setLang("en"); });
+  document.getElementById("lang-fr").addEventListener("click", function () { setLang("fr"); });
+  document.getElementById("btnStart").addEventListener("click", function () {
+    stopPlay();
+    steps = buildSteps();
+    cursor = 0;
+    render();
+  });
+  document.getElementById("btnNext").addEventListener("click", next);
+  document.getElementById("btnReset").addEventListener("click", resetRun);
+  document.getElementById("btnPlay").addEventListener("click", function () {
+    if (timer) { stopPlay(); render(); return; }
+    if (cursor < 0) { steps = buildSteps(); cursor = 0; }
+    timer = setInterval(function () {
+      if (cursor >= steps.length - 1) { stopPlay(); render(); return; }
+      cursor += 1;
+      if (cursor >= steps.length - 1) stopPlay();
+      render();
+    }, 800);
+    render();
+  });
+
+  lang = readLang();
+  missionId = bp().missions[0].id;
+  resetRun();
+})();
+</script>
+</body>
+</html>

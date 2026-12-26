@@ -1,0 +1,414 @@
+{
+  "schema": "agent-org-os/blueprint/v1",
+  "id": "content-factory",
+  "name": {
+    "en": "Trilingual content factory",
+    "zh": "三语内容工厂",
+    "fr": "Fabrique de contenu trilingue"
+  },
+  "description": {
+    "en": "The same six roles tuned for a daily content line: research, script, translation, review, publishing gate and archive.",
+    "zh": "同样六个角色，调整为日更内容线：调研、脚本、翻译、审阅、发布关口和归档。",
+    "fr": "Les mêmes six rôles réglés pour une ligne de contenu quotidienne : recherche, script, traduction, relecture, point de publication et archivage."
+  },
+  "owner": "owner",
+  "dispatcher": "dispatcher",
+  "fallback_route": "dispatcher",
+  "roles": [
+    {
+      "id": "owner",
+      "kind": "human",
+      "name": {
+        "en": "Human Owner",
+        "zh": "人类负责人",
+        "fr": "Propriétaire humain"
+      },
+      "handles": [
+        "decision",
+        "approval"
+      ]
+    },
+    {
+      "id": "dispatcher",
+      "kind": "agent",
+      "name": {
+        "en": "Chief Dispatcher",
+        "zh": "总调度",
+        "fr": "Chef répartiteur"
+      },
+      "handles": [
+        "planning",
+        "routing"
+      ]
+    },
+    {
+      "id": "advisor",
+      "kind": "agent",
+      "name": {
+        "en": "Advisor",
+        "zh": "顾问",
+        "fr": "Conseiller"
+      },
+      "handles": [
+        "advice",
+        "risk",
+        "review"
+      ]
+    },
+    {
+      "id": "editor",
+      "kind": "agent",
+      "name": {
+        "en": "Editor",
+        "zh": "主编",
+        "fr": "Rédacteur en chef"
+      },
+      "handles": [
+        "content",
+        "writing",
+        "translation"
+      ]
+    },
+    {
+      "id": "business",
+      "kind": "agent",
+      "name": {
+        "en": "Business Officer",
+        "zh": "商务官",
+        "fr": "Responsable commercial"
+      },
+      "handles": [
+        "business",
+        "market",
+        "pricing"
+      ]
+    },
+    {
+      "id": "secretary",
+      "kind": "agent",
+      "name": {
+        "en": "Secretary",
+        "zh": "秘书",
+        "fr": "Secrétaire"
+      },
+      "handles": [
+        "records",
+        "schedule",
+        "standup"
+      ]
+    }
+  ],
+  "routing": [
+    {
+      "tags": [
+        "advice",
+        "risk",
+        "review"
+      ],
+      "to": "advisor"
+    },
+    {
+      "tags": [
+        "content",
+        "writing",
+        "translation",
+        "video"
+      ],
+      "to": "editor"
+    },
+    {
+      "tags": [
+        "business",
+        "market",
+        "pricing",
+        "sales"
+      ],
+      "to": "business"
+    },
+    {
+      "tags": [
+        "records",
+        "schedule",
+        "standup",
+        "minutes"
+      ],
+      "to": "secretary"
+    },
+    {
+      "tags": [
+        "planning",
+        "routing"
+      ],
+      "to": "dispatcher"
+    }
+  ],
+  "approval_gates": [
+    {
+      "id": "owner-approval",
+      "approver": "owner",
+      "triggers": [
+        "external",
+        "publish",
+        "spend",
+        "high_risk"
+      ],
+      "name": {
+        "en": "Owner approval",
+        "zh": "负责人审批",
+        "fr": "Approbation du propriétaire"
+      }
+    }
+  ],
+  "escalation": [
+    {
+      "when": "unrouted",
+      "to": "dispatcher"
+    },
+    {
+      "when": "high_risk",
+      "to": "advisor"
+    },
+    {
+      "when": "blocked",
+      "to": "dispatcher"
+    },
+    {
+      "when": "conflict",
+      "to": "owner"
+    }
+  ],
+  "missions": [
+    {
+      "id": "daily-short",
+      "title": {
+        "en": "Produce one trilingual short",
+        "zh": "制作一条三语短片",
+        "fr": "Produire un short trilingue"
+      },
+      "goal": {
+        "en": "Ship one short video script in Chinese, English and French, published only after approval.",
+        "zh": "产出一条中、英、法三语短视频脚本，批准后才发布。",
+        "fr": "Livrer le script d'une courte vidéo en chinois, anglais et français, publié seulement après approbation."
+      },
+      "tasks": [
+        {
+          "id": "C1",
+          "title": {
+            "en": "Pick today's topic",
+            "zh": "选定今日选题",
+            "fr": "Choisir le sujet du jour"
+          },
+          "tags": [
+            "planning"
+          ],
+          "risk": "low",
+          "depends_on": [],
+          "artifact": {
+            "en": "Topic card",
+            "zh": "选题卡",
+            "fr": "Fiche sujet"
+          }
+        },
+        {
+          "id": "C2",
+          "title": {
+            "en": "Write the Chinese script",
+            "zh": "撰写中文脚本",
+            "fr": "Écrire le script chinois"
+          },
+          "tags": [
+            "writing"
+          ],
+          "risk": "low",
+          "depends_on": [
+            "C1"
+          ],
+          "artifact": {
+            "en": "Chinese script",
+            "zh": "中文脚本",
+            "fr": "Script chinois"
+          }
+        },
+        {
+          "id": "C3",
+          "title": {
+            "en": "Adapt the English and French scripts",
+            "zh": "改写英文和法文脚本",
+            "fr": "Adapter les scripts anglais et français"
+          },
+          "tags": [
+            "translation"
+          ],
+          "risk": "low",
+          "depends_on": [
+            "C2"
+          ],
+          "artifact": {
+            "en": "EN and FR scripts",
+            "zh": "英文与法文脚本",
+            "fr": "Scripts EN et FR"
+          }
+        },
+        {
+          "id": "C4",
+          "title": {
+            "en": "Fact-check all three versions",
+            "zh": "三语事实核查",
+            "fr": "Vérifier les faits des trois versions"
+          },
+          "tags": [
+            "review"
+          ],
+          "risk": "medium",
+          "depends_on": [
+            "C3"
+          ],
+          "artifact": {
+            "en": "Fact-check report",
+            "zh": "事实核查报告",
+            "fr": "Rapport de vérification"
+          }
+        },
+        {
+          "id": "C5",
+          "title": {
+            "en": "Publish the short",
+            "zh": "发布短片",
+            "fr": "Publier le short"
+          },
+          "tags": [
+            "video"
+          ],
+          "risk": "medium",
+          "flags": [
+            "publish"
+          ],
+          "depends_on": [
+            "C4"
+          ],
+          "artifact": {
+            "en": "Publish package",
+            "zh": "发布包",
+            "fr": "Paquet de publication"
+          }
+        },
+        {
+          "id": "C6",
+          "title": {
+            "en": "Archive the episode and log the standup",
+            "zh": "归档本期并记录站会",
+            "fr": "Archiver l'épisode et consigner le stand-up"
+          },
+          "tags": [
+            "records"
+          ],
+          "risk": "low",
+          "depends_on": [
+            "C5"
+          ],
+          "artifact": {
+            "en": "Archive entry",
+            "zh": "归档记录",
+            "fr": "Entrée d'archive"
+          }
+        }
+      ]
+    },
+    {
+      "id": "series-plan",
+      "title": {
+        "en": "Plan a 30-episode series",
+        "zh": "规划 30 期系列",
+        "fr": "Planifier une série de 30 épisodes"
+      },
+      "goal": {
+        "en": "Agree a series plan before production starts.",
+        "zh": "开拍前先定下系列计划。",
+        "fr": "Arrêter un plan de série avant le début de la production."
+      },
+      "tasks": [
+        {
+          "id": "S1",
+          "title": {
+            "en": "List candidate topics",
+            "zh": "列出候选选题",
+            "fr": "Lister les sujets candidats"
+          },
+          "tags": [
+            "records"
+          ],
+          "risk": "low",
+          "depends_on": [],
+          "artifact": {
+            "en": "Topic backlog",
+            "zh": "选题池",
+            "fr": "Réserve de sujets"
+          }
+        },
+        {
+          "id": "S2",
+          "title": {
+            "en": "Assess audience fit",
+            "zh": "评估受众匹配",
+            "fr": "Évaluer l'adéquation au public"
+          },
+          "tags": [
+            "market"
+          ],
+          "risk": "low",
+          "depends_on": [
+            "S1"
+          ],
+          "artifact": {
+            "en": "Audience note",
+            "zh": "受众说明",
+            "fr": "Note d'audience"
+          }
+        },
+        {
+          "id": "S3",
+          "title": {
+            "en": "Challenge the plan",
+            "zh": "质疑并完善计划",
+            "fr": "Challenger le plan"
+          },
+          "tags": [
+            "advice"
+          ],
+          "risk": "medium",
+          "depends_on": [
+            "S2"
+          ],
+          "artifact": {
+            "en": "Advisor memo",
+            "zh": "顾问备忘",
+            "fr": "Mémo du conseiller"
+          }
+        },
+        {
+          "id": "S4",
+          "title": {
+            "en": "Lock the series plan",
+            "zh": "锁定系列计划",
+            "fr": "Arrêter le plan de série"
+          },
+          "tags": [
+            "planning"
+          ],
+          "risk": "low",
+          "flags": [
+            "high_risk"
+          ],
+          "depends_on": [
+            "S3"
+          ],
+          "artifact": {
+            "en": "Series plan for owner decision",
+            "zh": "待负责人决定的系列计划",
+            "fr": "Plan de série soumis au propriétaire"
+          }
+        }
+      ]
+    }
+  ]
+}

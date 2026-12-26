@@ -86,3 +86,55 @@ jobs:
           test "$(python3 -m reading_list done 1)" = "已标记读完：示例书 A"
           python3 -m reading_list list
           python3 -m reading_list list | grep -q '^1\. \[x\] 示例书 A$'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Starter CLI tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Starter CLI smoke run (validate, simulate, board, three languages, JSON and YAML)
+        run: |
+          set -euo pipefail
+          python3 -m agent_org_os validate examples/one-person-ai-company.json
+          python3 -m agent_org_os validate examples/one-person-ai-company.yaml --lang zh
+          python3 -m agent_org_os validate examples/content-factory.json --lang fr
+          python3 -m agent_org_os simulate examples/one-person-ai-company.json --mission launch-brief --lang zh
+          python3 -m agent_org_os simulate examples/content-factory.json --mission daily-short --json > "$RUNNER_TEMP/sim.json"
+          python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$RUNNER_TEMP/sim.json"
+          python3 -m agent_org_os board examples/content-factory.json --mission daily-short --lang fr -o "$RUNNER_TEMP/board.md"
+          grep -q "One AI Team" "$RUNNER_TEMP/board.md"
+
+      - name: Compliance check (names, secrets, internal paths, JSON, HTML)
+        run: python3 scripts/check_compliance.py
+
+      - name: Trilingual README switchers
+        run: |
+          set -euo pipefail
+          for f in README.md README.zh.md README.fr.md; do
+            test -f "$f"
+            grep -q 'README.fr.md' "$f"
+            grep -q 'README.zh.md' "$f"
+          done
+
+      - name: Demo page is self-contained and has the language switcher
+        run: |
+          set -euo pipefail
+          test -f demo/index.html
+          grep -q 'id="lang-zh"' demo/index.html
+          grep -q 'id="lang-en"' demo/index.html
+          grep -q 'id="lang-fr"' demo/index.html
+          grep -q 'localStorage' demo/index.html
+          if grep -Eiq '<(script|link|img)[^>]+(src|href)="https?://' demo/index.html; then
+            echo "demo/index.html must not load external resources"
+            exit 1
+          fi
+          python3 - <<'PY' > "$RUNNER_TEMP/demo-inline.js"
+          import re
+          from pathlib import Path
+          html = Path("demo/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?![^>]*application/json)[^>]*>(.*?)</script>", html, re.S)
+          print("\n".join(scripts))
+          PY
+          node --check "$RUNNER_TEMP/demo-inline.js"
