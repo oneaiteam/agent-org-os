@@ -1,6 +1,4 @@
 # 基础 CI：检查示例的协作记录格式和「只追加」，测试并试跑示例的「读书清单」。
-# 这是发布布局下的根目录工作流。检查步骤与 product-directory/.github/workflows/ci.yml 相同。
-# 默认工作目录是 product-directory，这样脚本路径和原 ci.yml 一样。
 # 检查脚本的提示语言：CI 保持默认的中文，不设 --lang 或 AGENT_ORG_OS_LANG。
 # 这样 CI 日志和本地默认运行的输出一致；想看英文提示，在本地加 --lang en 运行即可。
 name: ci
@@ -8,11 +6,6 @@ name: ci
 on:
   push:
   pull_request:
-
-defaults:
-  run:
-    # 相对路径从仓库根目录（github.workspace）解析。
-    working-directory: product-directory
 
 jobs:
   check:
@@ -77,16 +70,12 @@ jobs:
           python3 scripts/check_append_only.py examples/mini-app-team
           python3 scripts/check_append_only.py en/examples/mini-app-team
 
-      # 步骤自己写的 working-directory 会替换上面的默认目录，
-      # 相对路径仍从仓库根目录解析，不会再叠到 product-directory 下面。
-      # 因此这里写成 product-directory/examples/mini-app-team，
-      # 实际进入的目录与原 ci.yml 的 examples/mini-app-team 相同。
       - name: 读书清单测试
-        working-directory: product-directory/examples/mini-app-team
+        working-directory: examples/mini-app-team
         run: python3 -m unittest -v
 
       - name: 读书清单试跑
-        working-directory: product-directory/examples/mini-app-team
+        working-directory: examples/mini-app-team
         run: |
           set -euo pipefail
           export READING_LIST_FILE="$RUNNER_TEMP/reading_list.json"

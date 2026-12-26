@@ -1,6 +1,6 @@
 # 智能体组织操作系统（v0）
 
-[English](README.en.md) · **中文**
+[English](README.md) · **中文**
 
 > 许可证：MIT License，见 [LICENSE](LICENSE)。
 
@@ -22,62 +22,70 @@
 
 ## 5 分钟上手
 
-更完整的上手步骤，见根目录的中文[上手说明](../free-core-getting-started.md)。
+先克隆本仓库，再把模板复制到你自己的项目里：
+
+```bash
+git clone https://github.com/oneaiteam/agent-org-os.git
+cd your-project
+bash ../agent-org-os/scripts/init.sh .
+```
+
+这里假定克隆下来的目录和你的项目并排放着；否则把 `../agent-org-os` 换成克隆目录的实际路径。
 
 前提：一个 Git 仓库（本地或 GitHub 都行），至少一个你常用的 AI 工具。
 
-1. **复制模板**（约 1 分钟）。在你的项目根目录运行初始化脚本，把路径换成解压后的位置：
+1. **复制模板**（约 1 分钟）。在你的项目根目录运行初始化脚本。下面的命令假定本仓库克隆在你的项目旁边，路径为 `../agent-org-os`；否则换成克隆目录的实际路径：
 
    ```bash
-   bash <解压目录>/scripts/init.sh .
+   bash ../agent-org-os/scripts/init.sh .
    ```
 
    它会建好 `docs/`、`docs/roles/`、`memory/`、`logs/`、`.github/ISSUE_TEMPLATE/`、`issues/`，并把全部模板复制到位（共 9 个文件）。默认复制 `templates/` 里的中文模板；想用英文模板，加 `--lang en`，它会复制 `en/templates/` 里的英文模板，建的目录相同，脚本提示也改用英文：
 
    ```bash
-   bash <解压目录>/scripts/init.sh . --lang en
+   bash ../agent-org-os/scripts/init.sh . --lang en
    ```
 
    已存在的文件不会被覆盖，会跳过并报告；确实要覆盖时加 `--force`。每日日志的日期默认是今天，可以用 `--date YYYY-MM-DD` 指定。`--lang` 只接受 `zh` 或 `en`，其他值会报错并退出。也可以手动复制：
 
    ```bash
-   cp <解压目录>/templates/AGENTS.md ./AGENTS.md
+   cp ../agent-org-os/templates/AGENTS.md ./AGENTS.md
    mkdir -p docs docs/roles memory logs .github/ISSUE_TEMPLATE issues
-   cp <解压目录>/templates/handoff.md ./docs/handoff.md
-   cp <解压目录>/templates/role-card.md ./docs/roles/role-card.md
-   cp <解压目录>/templates/decisions.md ./memory/decisions.md
-   sed "1s/YYYY-MM-DD/$(date +%F)/" <解压目录>/templates/daily-log.md > ./logs/$(date +%F).md
-   cp <解压目录>/templates/ISSUE_TEMPLATE/*.md ./.github/ISSUE_TEMPLATE/
-   cp <解压目录>/templates/github/pull_request_template.md ./.github/
-   cp <解压目录>/templates/labels.md ./.github/labels.md
+   cp ../agent-org-os/templates/handoff.md ./docs/handoff.md
+   cp ../agent-org-os/templates/role-card.md ./docs/roles/role-card.md
+   cp ../agent-org-os/templates/decisions.md ./memory/decisions.md
+   sed "1s/YYYY-MM-DD/$(date +%F)/" ../agent-org-os/templates/daily-log.md > ./logs/$(date +%F).md
+   cp ../agent-org-os/templates/ISSUE_TEMPLATE/*.md ./.github/ISSUE_TEMPLATE/
+   cp ../agent-org-os/templates/github/pull_request_template.md ./.github/
+   cp ../agent-org-os/templates/labels.md ./.github/labels.md
    ```
 
    每日日志那一行用 `sed` 复制，同时把第一行的 `YYYY-MM-DD` 换成当天日期（和 `init.sh` 一样只改第一行），所以手动复制后不用再改日期，格式检查可以直接通过。
 
 2. **填空**（约 2 分钟）。打开 `AGENTS.md`，填上项目名、运行命令、检查命令，以及你的团队角色表（负责人、调度、各专员的代号和分支前缀）。
 
-3. **定角色**（约 1 分钟）。以 `docs/roles/role-card.md` 为底稿，给每个 AI 成员写一张角色卡，放在 `docs/roles/`。
+3. **定角色**（约 1 分钟）。以 `docs/roles/role-card.md` 为底稿，给每个 AI 成员写一张角色卡，放在 `docs/roles/`。例如先复制一份：`cp docs/roles/role-card.md docs/roles/dev.md`，再填角色、成员代号、分支前缀和负责的事。
 
 4. **开第一件事**（约 1 分钟）。按 `.github/ISSUE_TEMPLATE/task.md` 写第一件任务，写清交付物、审核人、完成标准。用 GitHub 就直接开 Issue；不用 GitHub 就存成 `issues/001-任务名.md`。
 
-5. **写第一条交接和第一条决定**（约 1 分钟）。把 `docs/handoff.md` 末尾和 `memory/decisions.md` 里的占位换成第一条真实记录；交接标题时间写成「（UTC+9）」这种时区括号（不要写成「（Asia/Tokyo，UTC+9）」）。更完整的写法见根目录上手说明 3.4。
+5. **写第一条交接和第一条决定**（约 1 分钟）。把 `docs/handoff.md` 末尾和 `memory/decisions.md` 里的占位换成第一条真实记录；交接标题时间写成「（UTC+9）」这种时区括号（不要写成「（Asia/Tokyo，UTC+9）」）。交接日志里，把末尾日期为 `YYYY-MM-DD` 的占位记录换成第一条真实记录；标题格式为 `## YYYY-MM-DD HH:MM（时区） · 谁 · 关联 Issue/PR`，下面四行「做了什么 / 做到哪 / 下一步 / 卡在哪」都要有，没有写「无」。决策日志里，把日期为 `YYYY-MM-DD` 的占位行换成第一条真实决定，时间写明时区。时区括号里只能写 UTC/GMT 偏移或短时区代号，不能夹地名。
 
 6. **让 AI 开工**。对每个 AI 工具说一句：「先读仓库根目录的 `AGENTS.md`、`memory/decisions.md` 和 `docs/handoff.md` 末尾，再开始做。」之后每次收工，它都要追加一条交接。
 
 7. **定期检查格式**。在你的项目根目录运行：
 
    ```bash
-   python3 <解压目录>/scripts/check_logs.py .
+   python3 ../agent-org-os/scripts/check_logs.py .
    ```
 
    它检查 `docs/handoff.md`、`memory/decisions.md` 和 `logs/*.md` 的必填字段、时间格式、是否写明时区、时间是否倒退（只追加）。退出码 0 表示通过，1 表示有问题，会逐条列出文件和行号。中文模板和 `en/templates/` 的英文模板都能检查。
 
    两个检查脚本的提示默认是中文。想看英文提示，加 `--lang en`，或先设置环境变量 `AGENT_ORG_OS_LANG=en`；`--lang` 优先于环境变量。提示语言和被检查文件的语言无关。
 
-8. **检查旧记录有没有被改过**。如果你的项目是 git 仓库，运行：
+8. **检查旧记录有没有被改过**。只追加检查要对比 git 历史，所以先在本地提交一次（`git add -A`、`git commit`）。如果你的项目是 git 仓库，运行：
 
    ```bash
-   python3 <解压目录>/scripts/check_append_only.py .
+   python3 ../agent-org-os/scripts/check_append_only.py .
    ```
 
    它用 git 历史逐个比较相邻版本：交接日志和决策日志里已有的记录必须原样保留在开头，新记录只能加在末尾；每日日志里已有的行不能被改掉或删掉，曾经提交过的每日日志文件不能被删除。旧记录被修改或删除时退出码 1，并列出文件、行号和被改的内容。行尾空白、文件首尾空行、CRLF 换行的差异忽略；交接和决策日志里日期还是 `YYYY-MM-DD` 的模板占位可以删掉或替换，不算删除旧记录。没有 git 历史时（不是 git 仓库、还没有提交、浅克隆）会说明原因并跳过，退出码 0。
@@ -105,9 +113,10 @@
 ## 目录地图
 
 ```text
-<产品目录>/
-├── README.md                     本页：是什么、给谁用、5 分钟上手、定位与不同
-├── README.en.md                  英文版 README
+agent-org-os/
+├── README.md                     英文版：是什么、给谁用、Quickstart、5 分钟上手、定位与不同
+├── README.md                  与 README.md 相同（保留，旧链接仍可用）
+├── README.zh.md                  本页（中文）
 ├── OVERVIEW.md                   一页说明：包含什么、怎么用、已知缺陷、下一步
 ├── OVERVIEW.en.md                一页说明的英文版
 ├── LICENSE                       MIT License

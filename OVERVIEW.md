@@ -14,7 +14,7 @@
 
 | 部分 | 文件 | 内容 |
 | --- | --- | --- |
-| 入口 | `README.md`、`README.en.md` | 中文和英文：是什么、给谁用、5 分钟上手、定位与不同、目录地图、状态与许可 |
+| 入口 | `README.md`、`README.md`（英文）、`README.zh.md`（中文） | 英文和中文：是什么、给谁用、5 分钟上手、定位与不同、目录地图、状态与许可 |
 | 一页说明 | `OVERVIEW.md`、`OVERVIEW.en.md` | 本页和它的英文版 |
 | 协作规则 | `protocol/collaboration.md` | 三类角色（负责人 / 调度 / 专员）、协作板四层、任务生命周期与认领、Issue/PR 约定、风险分级与合并、交接、审批点、决策日志、每日自主推进循环、熔断、防撞车、安全底线 |
 | 模板 | `templates/AGENTS.md` | 项目根目录规则，填空即用 |
@@ -37,13 +37,13 @@
 
 ## 怎么用
 
-更完整的上手步骤，见根目录的中文[上手说明](../free-core-getting-started.md)。
+先克隆本仓库：`git clone https://github.com/oneaiteam/agent-org-os.git`。完整步骤见 [README.zh.md](README.zh.md) 的「5 分钟上手」。
 
-1. 在你的项目根目录运行初始化脚本（把路径换成解压后的位置）：
+1. 在你的项目根目录运行初始化脚本（假定本仓库克隆在你的项目旁边；否则把 `../agent-org-os` 换成克隆目录的实际路径）：
 
    ```bash
-   bash <解压目录>/scripts/init.sh .
-   bash <解压目录>/scripts/init.sh . --lang en    # 英文模板
+   bash ../agent-org-os/scripts/init.sh .
+   bash ../agent-org-os/scripts/init.sh . --lang en    # 英文模板
    ```
 
 2. 填 `AGENTS.md` 的项目信息和角色表，以 `docs/roles/role-card.md` 为底稿给每个 AI 写角色卡。
@@ -52,13 +52,13 @@
 5. 定期检查协作记录的格式：
 
    ```bash
-   python3 <解压目录>/scripts/check_logs.py .
+   python3 ../agent-org-os/scripts/check_logs.py .
    ```
 
    项目是 git 仓库时，再检查旧记录有没有被修改或删除：
 
    ```bash
-   python3 <解压目录>/scripts/check_append_only.py .
+   python3 ../agent-org-os/scripts/check_append_only.py .
    ```
 
    两个检查脚本想看英文提示，加 `--lang en`。想看英文模板或英文规则，打开 `en/templates/`、`en/protocol/collaboration.md`；英文一页说明见 `OVERVIEW.en.md`。

@@ -1,6 +1,6 @@
 # Example: one person + 3 AIs build a small app (fictional)
 
-[中文原文（Chinese original）](../../../examples/mini-app-team/README.md) · [English README](../../../README.en.md)
+[中文原文（Chinese original）](../../../examples/mini-app-team/README.md) · [English README](../../../README.md)
 
 > **The team and the collaboration in this example are entirely fictional.** The team, project, dates, and Issue and PR numbers are made up, and only show how the rules work in practice. Members are referred to only by role: owner, coordinator, dev, content.
 > **The "reading list" code is real and can be run directly**; see "Running the reading list" below.

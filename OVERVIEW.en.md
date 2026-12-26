@@ -14,7 +14,7 @@ At launch, the product is aimed at **independent developers who use several AI a
 
 | Part | File | Contents |
 | --- | --- | --- |
-| Entry points | `README.md`, `README.en.md` | Chinese and English: what it is, who it is for, 5-minute setup, positioning and differences, directory map, status and license |
+| Entry points | `README.md`, `README.md` (English), `README.zh.md` (Chinese) | English and Chinese: what it is, who it is for, 5-minute setup, positioning and differences, directory map, status and license |
 | Collaboration rules | `protocol/collaboration.md` | Three roles (owner / coordinator / specialists), the four layers of the board, task lifecycle and claiming, Issue/PR conventions, risk levels and merging, handoffs, approval points, decision log, daily self-directed progress cycle, circuit breakers, avoiding collisions, security baseline |
 | Templates | `templates/AGENTS.md` | Rules for the project root; fill in the blanks and use |
 | | `templates/handoff.md` | Handoff log |
@@ -37,11 +37,11 @@ The collaboration rules were distilled from how a real "one person + a team of A
 
 ## How to use
 
-1. From your project root, run the setup script (replace the path with wherever you unpacked this directory):
+1. Clone this repository (`git clone https://github.com/oneaiteam/agent-org-os.git`), then from your project root run the setup script (the commands assume the clone sits next to your project; otherwise replace `../agent-org-os` with the path to the clone):
 
    ```bash
-   bash <unpacked-dir>/scripts/init.sh .
-   bash <unpacked-dir>/scripts/init.sh . --lang en    # English templates
+   bash ../agent-org-os/scripts/init.sh .
+   bash ../agent-org-os/scripts/init.sh . --lang en    # English templates
    ```
 
 2. Fill in the project details and role table in `AGENTS.md`, and use `docs/roles/role-card.md` as the starting template and write one role card for each AI.
@@ -50,13 +50,13 @@ The collaboration rules were distilled from how a real "one person + a team of A
 5. Check the format of the collaboration records from time to time:
 
    ```bash
-   python3 <unpacked-dir>/scripts/check_logs.py .
+   python3 ../agent-org-os/scripts/check_logs.py .
    ```
 
    If the project is a Git repository, also check whether old records were modified or deleted:
 
    ```bash
-   python3 <unpacked-dir>/scripts/check_append_only.py .
+   python3 ../agent-org-os/scripts/check_append_only.py .
    ```
 
    Add `--lang en` to either checker for English messages. For the English templates or rules, open `en/templates/` and `en/protocol/collaboration.md`.
