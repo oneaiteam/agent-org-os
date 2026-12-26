@@ -218,3 +218,15 @@ Versions anglaises : [règles de collaboration](en/protocol/collaboration.md) ·
 - Licence : MIT License, voir [LICENSE](LICENSE).
 - Langue : les modèles, les règles et l'exemple sont écrits en chinois, avec des versions anglaises dans [`en/`](en/protocol/collaboration.md). Cette page, la CLI de démarrage et la démo interactive sont disponibles en français, en anglais et en chinois. Si une traduction diffère de l'original chinois, le chinois prévaut.
 - Copyright : © One AI Team.
+
+## Soutien / Pourboire volontaire
+
+Si vous souhaitez soutenir le travail open source et créatif de One AI Team, vous pouvez envoyer un pourboire volontaire à cette unique adresse EVM :
+
+```
+0x74c55952496A25f3CA3197BE65645007fe28769F
+```
+
+Elle accepte n’importe quel jeton sur n’importe quel réseau compatible EVM (par exemple ETH, USDT, USDC ou tout ERC-20 sur Ethereum, Arbitrum, Optimism, Polygon, Base, BNB Chain, etc.). Merci de ne rien envoyer depuis une chaîne non EVM comme TRON ou Solana.
+
+Les pourboires sont purement volontaires et non remboursables ; ils ne constituent ni un investissement, ni une participation, ni un reçu de don, ni un achat de biens ou de services.

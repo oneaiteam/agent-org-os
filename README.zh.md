@@ -216,3 +216,15 @@ agent-org-os/
 
 - 版本：v0。已知限制见 [OVERVIEW.md](OVERVIEW.md) 的「已知缺陷」。
 - 许可证：MIT License，见 [LICENSE](LICENSE)。
+
+## 支持 / 自愿打赏
+
+如果你愿意支持 One AI Team 的开源与创作，可以通过这一个 EVM 地址自愿打赏：
+
+```
+0x74c55952496A25f3CA3197BE65645007fe28769F
+```
+
+该地址可接收任意 EVM 兼容网络上的任意代币（例如 Ethereum、Arbitrum、Optimism、Polygon、Base、BNB Chain 等网络上的 ETH、USDT、USDC 或任意 ERC-20 代币）。请勿从 TRON、Solana 等非 EVM 链发送。
+
+打赏完全自愿，且不可退还；它不构成投资、股权、捐赠收据，也不代表购买任何商品或服务。

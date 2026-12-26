@@ -233,3 +233,15 @@ English versions: [collaboration rules](en/protocol/collaboration.md) · templat
 - Version: v0. Known gaps are listed under "Known gaps" in [OVERVIEW.en.md](OVERVIEW.en.md) (Chinese: [OVERVIEW.md](OVERVIEW.md)).
 - License: MIT License, see [LICENSE](LICENSE).
 - Language: the templates, rules, and example are written in Chinese, with English versions in [`en/`](en/protocol/collaboration.md): [collaboration rules](en/protocol/collaboration.md), the templates under [`en/templates/`](en/templates/AGENTS.md), and the [example](en/examples/mini-app-team/README.md). If a translation differs from the Chinese original, the Chinese wins.
+
+## Support / Voluntary Tipping
+
+If you would like to support One AI Team's open-source and creative work, you can send a voluntary tip to this single EVM address:
+
+```
+0x74c55952496A25f3CA3197BE65645007fe28769F
+```
+
+It accepts any token on any EVM-compatible network (for example ETH, USDT, USDC, or any ERC-20 on Ethereum, Arbitrum, Optimism, Polygon, Base, BNB Chain, and others). Please do not send from non-EVM chains such as TRON or Solana.
+
+Tips are purely voluntary and non-refundable, and are not an investment, equity, a donation receipt, or a purchase of goods or services.
